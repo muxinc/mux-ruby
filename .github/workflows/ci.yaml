@@ -1,14 +1,29 @@
 ---
-name: Integration Test v2
+name: Tests
 
 on:
   push:
-    branches:
-      - master
+    branches: ['**']
   pull_request:
 
+permissions:
+  contents: read
+
 jobs:
+  rspec:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: '3.3'
+          bundler-cache: true
+      - run: bundle exec rspec
+
   test:
+    if: >-
+      (github.event_name == 'push' && github.ref == 'refs/heads/master') ||
+      (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository)
     strategy:
       fail-fast: false
       max-parallel: 1
@@ -20,7 +35,7 @@ jobs:
             ruby: '2.7'
     runs-on: ${{ matrix.os }}
     steps:
-      - uses: actions/checkout@v3
+      - uses: actions/checkout@v6
       - uses: ruby/setup-ruby@v1
         with:
           ruby-version: ${{ matrix.ruby }}
